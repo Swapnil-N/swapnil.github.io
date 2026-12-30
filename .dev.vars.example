@@ -1,0 +1,4 @@
+# Copy to .dev.vars. DEV_USER_EMAIL stands in for Cloudflare Access and is only
+# honoured on localhost.
+DEV_USER_EMAIL=me@example.com
+EDITOR_EMAILS=me@example.com

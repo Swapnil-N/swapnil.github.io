@@ -5,8 +5,9 @@
 @source not "../../AGENTS.md";
 
 :root {
+  color-scheme: dark;
   --color-primary: #ff5a5f;
-  --color-secondary: #3232ff;
+  --color-secondary: #7a7aff;
   --color-accent: #ffc832;
   --color-surface: #0f0f19;
   --color-text: #f5f5ff;

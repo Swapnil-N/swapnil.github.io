@@ -3,6 +3,7 @@ import PageTransition from '@/components/layout/PageTransition';
 import ExperienceTimeline from '@/components/about/ExperienceTimeline';
 import SkillsVisualization from '@/components/about/SkillsVisualization';
 import { education } from '@content/resume';
+import ProjectCard from '@/components/projects/ProjectCard';
 import { projects } from '@content/projects';
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default function AboutPage() {
       <div className="min-h-screen max-w-5xl mx-auto px-6 py-12">
         <h1 className="font-heading text-4xl md:text-6xl font-bold mb-4">Resume</h1>
         <p className="text-muted text-lg mb-8 max-w-2xl">
-          Forward Deployed Engineer building AI-powered solutions. Previously at Palantir, Amazon, Bank of America, and Bloomberg.
+          Forward Deployed Engineer building AI-powered solutions. Previously at Nira Energy, Palantir, Amazon, Bank of America, and Bloomberg.
         </p>
 
         {/* Resume download + section nav */}
@@ -79,32 +80,8 @@ export default function AboutPage() {
         <section id="projects" className="mb-20 scroll-mt-20">
           <h2 className="font-heading text-2xl md:text-3xl font-bold mb-10">Projects</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {projects.map((project) => (
-              <div key={project.slug} className="bg-surface border border-border rounded-2xl p-6">
-                <h3 className="font-heading font-bold text-lg mb-2">{project.title}</h3>
-                <p className="text-muted text-sm mb-4">{project.description}</p>
-                <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <span key={tag} className="rounded-full bg-primary/10 text-primary text-xs px-2.5 py-1">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                {(project.github || project.liveUrl) && (
-                  <div className="flex gap-4 mt-4 pt-4 border-t border-border">
-                    {project.github && (
-                      <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-sm text-muted hover:text-primary transition-colors">
-                        GitHub &rarr;
-                      </a>
-                    )}
-                    {project.liveUrl && (
-                      <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-muted hover:text-primary transition-colors">
-                        Live &rarr;
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
+            {projects.map((project, i) => (
+              <ProjectCard key={project.slug} project={project} index={i} />
             ))}
           </div>
         </section>

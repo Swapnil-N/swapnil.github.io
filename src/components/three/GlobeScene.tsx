@@ -5,11 +5,10 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Html, useTexture } from '@react-three/drei';
 import type { Group } from 'three';
 
-interface Pin {
+export interface Pin {
+  name: string;
   lat: number;
   lng: number;
-  title: string;
-  slug: string;
 }
 
 function latLngToVec3(
@@ -26,7 +25,7 @@ function latLngToVec3(
   ];
 }
 
-function GlobePin({ lat, lng, title, radius }: { lat: number; lng: number; title: string; radius: number }) {
+function GlobePin({ lat, lng, name, radius }: Pin & { radius: number }) {
   const [hovered, setHovered] = useState(false);
   const position = latLngToVec3(lat, lng, radius);
 
@@ -46,7 +45,7 @@ function GlobePin({ lat, lng, title, radius }: { lat: number; lng: number; title
       {hovered && (
         <Html distanceFactor={6} style={{ pointerEvents: 'none' }}>
           <div className="rounded-lg bg-surface border border-border px-3 py-1.5 text-sm text-foreground whitespace-nowrap shadow-lg">
-            {title}
+            {name}
           </div>
         </Html>
       )}
@@ -76,14 +75,8 @@ function Globe({ pins }: { pins: Pin[] }) {
           metalness={0.1}
         />
       </mesh>
-      {pins.map((pin) => (
-        <GlobePin
-          key={pin.slug}
-          lat={pin.lat}
-          lng={pin.lng}
-          title={pin.title}
-          radius={radius + 0.05}
-        />
+      {pins.map((pin, i) => (
+        <GlobePin key={i} {...pin} radius={radius + 0.05} />
       ))}
     </group>
   );
@@ -96,7 +89,7 @@ export default function GlobeScene({ pins }: { pins: Pin[] }) {
       camera={{ fov: 45, near: 0.1, far: 100, position: [0, 0, 6] }}
       style={{ width: '100%', height: '100%' }}
     >
-      <ambientLight intensity={0.4} />
+      <ambientLight intensity={1.5} />
       <directionalLight position={[5, 5, 5]} intensity={1} />
       <Globe pins={pins} />
     </Canvas>

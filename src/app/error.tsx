@@ -19,7 +19,7 @@ export default function Error({
         <h1 className="text-4xl font-heading text-primary">
           Something went wrong
         </h1>
-        <p className="text-muted max-w-md mx-auto">{error.message}</p>
+        <p className="text-muted max-w-md mx-auto">Please try again, or come back in a little while.</p>
         <button
           onClick={reset}
           className="inline-block mt-4 px-6 py-3 bg-primary text-on-primary rounded-lg font-medium hover:opacity-90 transition-opacity cursor-pointer"

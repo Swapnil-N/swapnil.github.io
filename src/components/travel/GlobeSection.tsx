@@ -1,18 +1,15 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import type { Pin } from '@/components/three/GlobeScene';
 
 const GlobeScene = dynamic(() => import('@/components/three/GlobeScene'), {
   ssr: false,
   loading: () => (
-    <div className="h-[60vh] bg-gradient-to-b from-[#1a1a4e] to-surface rounded-3xl" />
+    <div className="h-full bg-gradient-to-b from-[#1a1a4e] to-surface" />
   ),
 });
 
-interface GlobeSectionProps {
-  pins: Array<{ lat: number; lng: number; title: string; slug: string }>;
-}
-
-export default function GlobeSection({ pins }: GlobeSectionProps) {
+export default function GlobeSection({ pins }: { pins: Pin[] }) {
   return <GlobeScene pins={pins} />;
 }

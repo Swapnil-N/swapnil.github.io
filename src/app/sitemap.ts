@@ -1,20 +1,12 @@
-import type { MetadataRoute } from "next";
-import { trips } from "@content/travel/_meta";
+import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/site';
+import { getTrips } from '@/lib/trips';
+
+export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://swapnil.dev";
-
-  const staticPages = ["", "/travel", "/projects", "/about", "/contact"].map(
-    (path) => ({
-      url: `${baseUrl}${path}`,
-      lastModified: new Date(),
-    })
-  );
-
-  const tripPages = trips.map((trip) => ({
-    url: `${baseUrl}/travel/${trip.slug}`,
-    lastModified: new Date(trip.startDate),
-  }));
-
-  return [...staticPages, ...tripPages];
+  return [
+    ...['', '/travel', '/projects', '/about', '/contact'].map((path) => ({ url: `${SITE_URL}${path}` })),
+    ...getTrips().map((trip) => ({ url: `${SITE_URL}/travel/${trip.slug}`, lastModified: trip.endDate })),
+  ];
 }

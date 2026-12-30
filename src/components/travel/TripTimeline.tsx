@@ -1,18 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import TripCard from './TripCard';
+import TripCard, { type TripSummary } from './TripCard';
 
-interface Trip {
-  slug: string;
-  title: string;
-  lat: number;
-  lng: number;
-  startDate: string;
-  excerpt: string;
-}
-
-export default function TripTimeline({ trips }: { trips: Trip[] }) {
+export default function TripTimeline({ trips }: { trips: TripSummary[] }) {
   return (
     <div className="relative">
       {/* Vertical center line */}
@@ -40,12 +31,7 @@ export default function TripTimeline({ trips }: { trips: Trip[] }) {
                   isLeft ? 'md:right-[-6px]' : 'md:left-[-6px]'
                 }`}
               />
-              <TripCard
-                slug={trip.slug}
-                title={trip.title}
-                startDate={trip.startDate}
-                excerpt={trip.excerpt}
-              />
+              <TripCard {...trip} />
             </motion.div>
           );
         })}

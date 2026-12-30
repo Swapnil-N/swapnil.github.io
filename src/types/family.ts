@@ -1,36 +1,31 @@
-export interface Person {
-  id: string;
+export const RELATIONSHIP_TYPES = ['parent', 'child', 'spouse', 'sibling'] as const;
+
+export interface PersonInput {
   first_name: string;
   last_name: string | null;
   birth_date: string | null;
   death_date: string | null;
   photo_url: string | null;
   bio: string | null;
-  created_at: string;
-  updated_at: string;
 }
 
-export interface Relationship {
+export interface Person extends PersonInput {
   id: string;
+}
+
+/** Reads as "person is the <type> of related person". */
+export interface RelationshipInput {
   person_id: string;
   related_person_id: string;
-  relationship_type: 'parent' | 'child' | 'spouse' | 'sibling';
+  relationship_type: (typeof RELATIONSHIP_TYPES)[number];
 }
 
-export interface Profile {
+export interface Relationship extends RelationshipInput {
   id: string;
-  email: string;
-  display_name: string | null;
-  role_id: string;
-  disabled: boolean;
-  invited_by: string | null;
-  created_at: string;
 }
 
-export interface Invitation {
-  id: string;
-  email: string;
-  invited_by: string;
-  status: 'pending' | 'accepted';
-  created_at: string;
+export interface FamilyTree {
+  people: Person[];
+  relationships: Relationship[];
+  canEdit: boolean;
 }

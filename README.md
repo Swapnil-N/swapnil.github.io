@@ -1,117 +1,72 @@
 # swapnil.github.io
 
-Personal website built with Next.js 16 (App Router) featuring an interactive particle field hero, travel globe with 17 trips, resume page, contact form, an invite-only family tree, and an admin dashboard with granular role-based permissions.
+My personal website: resume, travels, projects, a contact form, and a private family tree.
 
-## Tech Stack
+**Live:** https://swapnil-website.swapnil-napuri.workers.dev
 
-- **Framework:** Next.js 16 (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS v4 (dark mode only)
-- **3D Graphics:** React Three Fiber + Three.js
-- **Animation:** Framer Motion
-- **Content:** MDX (via next-mdx-remote)
-- **Auth:** Supabase (invite-only)
-- **Database:** Supabase Postgres (family tree)
-- **Contact:** Custom form → Google Forms
-- **Deployment:** Vercel
+## How it works
 
-## Getting Started
+Everything runs on one Cloudflare Worker.
 
-### Prerequisites
+- **Public pages** are built by Next.js into plain files in `out/` and served as static assets. No server code runs for them.
+- **The family tree** is a static page that loads its data from `/api/family-tree`, a small API in `worker/` backed by a Cloudflare D1 database. Cloudflare Access handles sign-in.
+- **The contact form** posts to a Google Form.
 
-- Node.js 18+
-- npm
+```
+content/      Text and data: trips (MDX), projects, resume, "currently"
+src/          Next.js pages and components
+worker/       Family tree API
+migrations/   D1 database schema
+public/       Files served as they are, including response headers (_headers)
+```
 
-### Setup
+## Development
+
+Needs Node 22.12 or later.
 
 ```bash
-# Clone the repository
-git clone https://github.com/Swapnil-N/swapnil.github.io.git
-cd swapnil.github.io
-
-# Install dependencies
 npm install
-
-# Copy the example env file and fill in your values
-cp .env.local.example .env.local
-
-# Start the development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+To work on the family tree, also run the API locally:
 
-## Project Structure
-
-```
-src/
-  app/          — Pages and API routes (Next.js App Router)
-                  Admin dashboard at /admin (gated by granular permissions);
-                  account self-service at /account.
-  components/   — React components organized by feature
-                  (admin/ui primitives are reusable across the dashboard)
-  lib/          — Utility functions (MDX, Supabase clients, auth helpers)
-  types/        — TypeScript types
-content/
-  travel/       — Travel trip MDX files and _meta.ts index
-  projects.ts   — Project portfolio data
-  resume.ts     — Work experience, skills, and education data
-  now.ts        — "Currently" section data
-public/
-  images/       — Static images (travel photos, etc.)
-  models/       — 3D assets (earth texture)
-middleware.ts   — Supabase session refresh + route protection
-supabase-schema.sql — Database schema for auth + family tree + admin
+```bash
+cp .dev.vars.example .dev.vars
+npx wrangler d1 migrations apply DB --local
+npm run build && npm run dev:worker
 ```
 
-## Content Management
+`npm run dev` forwards `/api` to it.
 
-### Add a new travel trip
-
-1. Create a new MDX file in `content/travel/` (e.g. `peru-2025.mdx`) with frontmatter for title, dates, coordinates, and cover image.
-2. Update `content/travel/_meta.ts` to include the new trip in the metadata list.
-3. Add any trip photos to `public/images/travel/`.
-
-### Add a new project
-
-Edit `content/projects.ts` and add a new entry to the projects array.
-
-### Update the "Currently" section
-
-Edit `content/now.ts` to change what appears in the "Currently" section on the home page.
-
-### Update resume / work experience
-
-Edit `content/resume.ts` to update experiences, skills, or education.
-
-## Environment Variables
-
-Copy `.env.local.example` to `.env.local` and fill in the values:
-
-| Variable | Description |
+| Command | What it does |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (required for auth + family tree). |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous/public key. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only service-role key. Required for the admin dashboard (hard-deleting users, sending invite emails, reading last-sign-in). |
+| `npm run lint` / `npm run typecheck` / `npm test` | Checks |
+| `npm run preview` | Build and serve exactly as Cloudflare will |
+| `npm run deploy` | Build, deploy, and apply database migrations |
 
-## Development Commands
+## Updating content
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
-| `npm run lint` | Run ESLint |
-| `npm start` | Start the production server |
+- **Trip:** add `content/travel/<slug>.mdx`. The timeline, globe, sitemap and "Last trip" card all read from it. `shortTitle` is optional and is used on cards.
+- **Project, job or "currently":** edit `projects.ts`, `resume.ts` or `now.ts` in `content/`.
+- **Resume PDF:** replace `public/Swapnil_Napuri_Resume.pdf`.
 
-## Deployment
+## Setting up Cloudflare
 
-Deployed on [Vercel](https://vercel.com) at [swapnil-website.vercel.app](https://swapnil-website.vercel.app):
+1. `npx wrangler login`, then `npm run deploy`. The first deploy creates the database.
+2. In the Cloudflare dashboard, open **Zero Trust > Access controls > Applications** and create a self-hosted application for the site's hostname, with the paths `/family-tree` and `/api/family-tree`. Add a policy that allows the email addresses of the people who may see the tree.
+3. Copy the application's audience (AUD) tag and set the three secrets:
 
-1. GitHub repo is connected to Vercel.
-2. Pushes to `main` trigger automatic deployments.
-3. Environment variables are set in Vercel project settings.
+   ```bash
+   npx wrangler secret put ACCESS_TEAM_DOMAIN   # https://<team>.cloudflareaccess.com
+   npx wrangler secret put ACCESS_AUD
+   npx wrangler secret put EDITOR_EMAILS        # comma-separated; everyone else is read-only
+   ```
 
-## TODOs
+Until all of this is done the API refuses every request, so nothing is exposed by a half-finished setup.
 
-- [ ] Add travel photos to `public/images/travel/{slug}/`
-- [ ] Personalize placeholder trip descriptions in MDX files
+If a custom domain is added, update `src/lib/site.ts` and the Access application.
+
+### Importing the old family tree
+
+The `people` and `relationships` tables have the same columns as the old Supabase ones. Export them as SQL inserts and run `npx wrangler d1 execute DB --remote --file <file>`. Keep that file out of this public repo.

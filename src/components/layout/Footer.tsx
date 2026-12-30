@@ -59,7 +59,12 @@ export default function Footer() {
 
         {/* Copyright */}
         <p className="text-sm text-muted">
-          &copy; {new Date().getFullYear()} Swapnil Napuri
+          &copy; Swapnil Napuri
+          {' · '}
+          {/* A full page load, so Cloudflare Access can show its login page. */}
+          <a href="/family-tree" className="hover:text-foreground transition-colors">
+            Family
+          </a>
         </p>
       </div>
     </footer>

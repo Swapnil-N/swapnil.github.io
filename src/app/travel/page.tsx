@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { trips } from '@content/travel/_meta';
+import { getTrips } from '@/lib/trips';
+import { formatDateRange } from '@/lib/dates';
 import TripTimeline from '@/components/travel/TripTimeline';
 import PageTransition from '@/components/layout/PageTransition';
 import GlobeSection from '@/components/travel/GlobeSection';
@@ -10,12 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default function TravelPage() {
-  const globePins = trips.map((t) => ({
-    lat: t.lat,
-    lng: t.lng,
-    title: t.title,
-    slug: t.slug,
-  }));
+  const trips = getTrips();
+  const globePins = trips.flatMap((trip) => trip.locations);
 
   return (
     <PageTransition>
@@ -34,7 +31,14 @@ export default function TravelPage() {
 
         {/* Timeline Section */}
         <section className="max-w-5xl mx-auto px-6 pb-20">
-          <TripTimeline trips={trips} />
+          <TripTimeline
+            trips={trips.map(({ slug, shortTitle, startDate, endDate, excerpt }) => ({
+              slug,
+              title: shortTitle,
+              dates: formatDateRange(startDate, endDate),
+              excerpt,
+            }))}
+          />
         </section>
       </div>
     </PageTransition>

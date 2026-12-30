@@ -14,12 +14,21 @@ export interface Skill {
 
 export const experiences: Experience[] = [
   {
-    company: 'Nira Energy',
+    company: 'Maybern',
     role: 'Forward Deployed Engineer',
-    period: 'Jan 2026 — Present',
+    period: '2026 — Present',
     location: 'New York, NY',
     bullets: [
-      'Spearheading full stack development of AI and data analysis tooling for utility companies across the country, enabling faster research, modeling, and approval of new energy proposals across major US energy markets',
+      'Building customer-specific applications and data workflows for private fund managers on top of Maybern\'s fund accounting platform',
+    ],
+  },
+  {
+    company: 'Nira Energy',
+    role: 'Forward Deployed Engineer',
+    period: '2026',
+    location: 'New York, NY',
+    bullets: [
+      'Spearheaded full stack development of AI and data analysis tooling for utility companies across the country, enabling faster research, modeling, and approval of new energy proposals across major US energy markets',
     ],
   },
   {
