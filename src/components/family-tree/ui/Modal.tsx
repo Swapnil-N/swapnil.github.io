@@ -8,11 +8,14 @@ interface ModalProps {
   title: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** Keeps the dialog open, for example while saving */
+  busy?: boolean;
 }
 
 // The native dialog provides the focus trap, Escape handling and stacking.
-export default function Modal({ open, onClose, title, children, footer }: ModalProps) {
+export default function Modal({ open, onClose, title, children, footer, busy = false }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const pressedBackdrop = useRef(false);
   const titleId = useId();
 
   useEffect(() => {
@@ -26,8 +29,16 @@ export default function Modal({ open, onClose, title, children, footer }: ModalP
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
+      onCancel={(e) => {
+        if (busy) e.preventDefault();
+      }}
+      // Only a press that starts on the backdrop closes the dialog, so dragging
+      // a text selection past the edge doesn't lose what was typed.
+      onPointerDown={(e) => {
+        pressedBackdrop.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (pressedBackdrop.current && e.target === e.currentTarget && !busy) onClose();
       }}
       className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-surface text-foreground shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
     >
@@ -36,6 +47,7 @@ export default function Modal({ open, onClose, title, children, footer }: ModalP
         <button
           type="button"
           onClick={onClose}
+          disabled={busy}
           aria-label="Close"
           className="text-muted hover:text-foreground transition-colors"
         >

@@ -71,7 +71,7 @@ export default function RelationshipsTable({
         </div>
       )}
       <div className="mb-4 flex justify-end">
-        <Button onClick={openCreate} disabled={people.length < 2}>
+        <Button onClick={openCreate} disabled={pending || people.length < 2}>
           + New relationship
         </Button>
       </div>
@@ -119,6 +119,7 @@ export default function RelationshipsTable({
       <Modal
         open={open}
         onClose={() => setOpen(false)}
+        busy={pending}
         title="Add relationship"
         footer={
           <>

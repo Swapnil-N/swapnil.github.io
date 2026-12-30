@@ -106,7 +106,9 @@ export default function PeopleTable({ people, onChange }: Props) {
         </div>
       )}
       <div className="mb-4 flex justify-end">
-        <Button onClick={openCreate}>+ New person</Button>
+        <Button onClick={openCreate} disabled={pending}>
+          + New person
+        </Button>
       </div>
       {people.length === 0 ? (
         <EmptyState
@@ -134,10 +136,20 @@ export default function PeopleTable({ people, onChange }: Props) {
                 <TD className="text-muted whitespace-nowrap">{p.death_date ?? '—'}</TD>
                 <TD className="text-right whitespace-nowrap">
                   <div className="flex items-center justify-end gap-2">
-                    <Button size="sm" variant="secondary" onClick={() => openEdit(p)}>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={pending}
+                      onClick={() => openEdit(p)}
+                    >
                       Edit
                     </Button>
-                    <Button size="sm" variant="danger" onClick={() => setConfirmDelete(p)}>
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      disabled={pending}
+                      onClick={() => setConfirmDelete(p)}
+                    >
                       Delete
                     </Button>
                   </div>
@@ -151,6 +163,7 @@ export default function PeopleTable({ people, onChange }: Props) {
       <Modal
         open={creating || editing !== null}
         onClose={close}
+        busy={pending}
         title={editing ? `Edit ${fullName(editing)}` : 'Add person'}
         footer={
           <>
